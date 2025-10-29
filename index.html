@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GHCR Learning Hub — Build · Push · Share</title>
+    <meta name="description"
+        content="Complete guide to GitHub Container Registry with official docs, video tutorials, and interactive examples." />
+    <style>
+        :root {
+            --bg: #ffffff;
+            --card: #f8f9fa;
+            --muted: #5f6368;
+            --accent: #1a73e8;
+            --accent-hover: #1669d6;
+            --border: #dadce0;
+            --success: #34a853;
+            --header-bg: #ffffff;
+            --shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.5;
+            background: var(--bg);
+            color: #202124;
+        }
+
+        body {
+            min-height: 100vh;
+        }
+
+        /* Header - Mobile First */
+        .header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .logo-icon {
+            font-size: 1.4rem;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: none;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        .menu-line {
+            width: 20px;
+            height: 2px;
+            background: var(--muted);
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu-btn.active .menu-line:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .mobile-menu-btn.active .menu-line:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-btn.active .menu-line:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        .nav-links {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            flex-direction: column;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-links.active {
+            display: flex;
+        }
+
+        .nav-link {
+            color: var(--muted);
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            background: #f1f3f4;
+            color: var(--accent);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Hero Section - Mobile Optimized */
+        .hero {
+            text-align: center;
+            padding: 40px 16px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f0fe 100%);
+            border-radius: 12px;
+            margin-bottom: 32px;
+        }
+
+        .hero h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: #202124;
+            line-height: 1.3;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            color: var(--muted);
+            margin: 0 auto 24px;
+            max-width: 100%;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* Cards - Mobile Optimized */
+        .card {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            margin-bottom: 16px;
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #202124;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-icon {
+            font-size: 1.3rem;
+        }
+
+        /* Code Blocks - Mobile Scroll */
+        pre {
+            background: #1e1e1e;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            color: #d4d4d4;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            border: 1px solid #333;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        code {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Buttons - Mobile Touch Friendly */
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            min-height: 48px;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-copy {
+            background: #5f6368;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            width: auto;
+            min-height: auto;
+        }
+
+        .btn-copied {
+            background: var(--success);
+        }
+
+        /* Resource Grid - Mobile Stack */
+        .resource-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .resource-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .resource-card:hover {
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .resource-icon {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            color: var(--accent);
+        }
+
+        .resource-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .resource-card p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        /* YouTube Section - Mobile Stack */
+        .video-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .video-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .video-card:hover {
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+        }
+
+        .video-content {
+            padding: 16px;
+        }
+
+        .video-title {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .video-meta {
+            color: var(--muted);
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Note Boxes */
+        .note {
+            background: #e8f0fe;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            margin: 16px 0;
+            font-size: 0.9rem;
+        }
+
+        .note.warning {
+            background: #fef7e0;
+            border-left-color: #f9ab00;
+        }
+
+        .note.success {
+            background: #e6f4ea;
+            border-left-color: var(--success);
+        }
+
+        /* Footer */
+        footer {
+            background: #f8f9fa;
+            padding: 32px 16px;
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-content {
+            max-width: 100%;
+            margin: 0 auto;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        /* Interactive Elements - Mobile Optimized */
+        .expandable {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin: 12px 0;
+            overflow: hidden;
+        }
+
+        .expandable-header {
+            padding: 16px;
+            background: var(--card);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            font-size: 0.95rem;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .expandable-content {
+            padding: 0 16px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .expandable.expanded .expandable-content {
+            padding: 16px;
+            max-height: 1000px;
+        }
+
+        .expandable-icon {
+            transition: transform 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .expandable.expanded .expandable-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #e8f0fe;
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin: 4px;
+        }
+
+        /* Tablet Styles */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 720px;
+                padding: 20px;
+            }
+
+            .nav-container {
+                padding: 0 20px;
+            }
+
+            .logo {
+                font-size: 1.3rem;
+            }
+
+            .mobile-menu-btn {
+                display: none;
+            }
+
+            .nav-links {
+                display: flex;
+                position: static;
+                flex-direction: row;
+                background: none;
+                padding: 0;
+                border: none;
+                box-shadow: none;
+            }
+
+            .nav-link {
+                padding: 8px 16px;
+            }
+
+            .hero {
+                padding: 60px 40px;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+
+            .btn {
+                width: auto;
+                min-width: 160px;
+            }
+
+            .resource-grid {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .resource-card {
+                flex: 1;
+                min-width: 200px;
+            }
+
+            .video-grid {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .video-card {
+                flex: 1;
+                min-width: 250px;
+            }
+        }
+
+        /* Desktop Styles */
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1200px;
+                padding: 24px;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+                max-width: 600px;
+            }
+
+            pre {
+                font-size: 0.9rem;
+                padding: 20px;
+            }
+
+            code {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Large Mobile Optimization */
+        @media (max-width: 480px) {
+            .container {
+                padding: 12px;
+            }
+
+            .hero {
+                padding: 32px 16px;
+            }
+
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            pre {
+                padding: 12px;
+                font-size: 0.8rem;
+            }
+
+            .btn {
+                padding: 12px 16px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Safe Area Insets for Notch Phones */
+        @supports(padding: max(0px)) {
+
+            .header,
+            .container,
+            footer {
+                padding-left: max(16px, env(safe-area-inset-left));
+                padding-right: max(16px, env(safe-area-inset-right));
+            }
+
+            .header {
+                padding-top: max(12px, env(safe-area-inset-top));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🚀</span>
+                <span>GHCR Hub</span>
+            </div>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <span class="menu-line"></span>
+                <span class="menu-line"></span>
+                <span class="menu-line"></span>
+            </button>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="#quick-start" class="nav-link">Quick Start</a>
+                <a href="#resources" class="nav-link">Resources</a>
+                <a href="#videos" class="nav-link">Videos</a>
+                <a href="#workflows" class="nav-link">Workflows</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <div class="container">
+        <section class="hero">
+            <h1>Master GitHub Container Registry</h1>
+            <p>Complete guide with official documentation, video tutorials, and ready-to-use code snippets</p>
+            <div class="hero-buttons">
+                <a href="#quick-start" class="btn">
+                    <span>🚀</span> Get Started
+                </a>
+                <a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry"
+                    target="_blank" class="btn btn-secondary">
+                    <span>📚</span> Official Docs
+                </a>
+            </div>
+        </section>
+
+        <!-- Quick Start Section -->
+        <section id="quick-start" class="card">
+            <div class="card-header">
+                <h2><span class="card-icon">⚡</span> Quick Start Guide</h2>
+            </div>
+
+            <p>Get up and running with GHCR in minutes:</p>
+
+            <div class="expandable">
+                <div class="expandable-header">
+                    <span>1. Build and Push Container</span>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <pre><code id="snippet-1"># Build your Docker image
+docker build -t my-app:latest .
+
+# Tag for GHCR
+docker tag my-app:latest ghcr.io/your-username/my-app:latest
+
+# Login to GHCR
+echo "YOUR_PAT" | docker login ghcr.io -u YOUR_USERNAME --password-stdin
+
+# Push to GHCR
+docker push ghcr.io/your-username/my-app:latest</code></pre>
+                    <button class="btn btn-copy" data-clip="#snippet-1">
+                        <span>📋</span> Copy Code
+                    </button>
+                </div>
+            </div>
+
+            <div class="expandable">
+                <div class="expandable-header">
+                    <span>2. Pull and Run Container</span>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <pre><code id="snippet-2"># Pull from GHCR
+docker pull ghcr.io/your-username/my-app:latest
+
+# Run the container
+docker run -p 8080:80 ghcr.io/your-username/my-app:latest</code></pre>
+                    <button class="btn btn-copy" data-clip="#snippet-2">
+                        <span>📋</span> Copy Code
+                    </button>
+                </div>
+            </div>
+
+            <div class="note">
+                <p><strong>Pro Tip:</strong> Use GitHub Actions to automate your container builds!</p>
+            </div>
+        </section>
+
+        <!-- Official Resources -->
+        <section id="resources" class="card">
+            <div class="card-header">
+                <h2><span class="card-icon">📚</span> Official Resources</h2>
+            </div>
+
+            <div class="resource-grid">
+                <div class="resource-card">
+                    <div class="resource-icon">📖</div>
+                    <h3>GHCR Documentation</h3>
+                    <p>Complete official documentation</p>
+                    <a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry"
+                        target="_blank" class="btn btn-secondary">
+                        View Docs
+                    </a>
+                </div>
+
+                <div class="resource-card">
+                    <div class="resource-icon">🔐</div>
+                    <h3>Authentication Guide</h3>
+                    <p>Learn authentication with tokens</p>
+                    <a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry"
+                        target="_blank" class="btn btn-secondary">
+                        Learn More
+                    </a>
+                </div>
+
+                <div class="resource-card">
+                    <div class="resource-icon">⚙️</div>
+                    <h3>GitHub Actions</h3>
+                    <p>Automate container workflows</p>
+                    <a href="https://docs.github.com/en/actions/publishing-packages/publishing-docker-images"
+                        target="_blank" class="btn btn-secondary">
+                        Action Guide
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- YouTube Tutorials -->
+        <section id="videos" class="card">
+            <div class="card-header">
+                <h2><span class="card-icon">🎬</span> Video Tutorials</h2>
+            </div>
+
+            <p>Learn from the community:</p>
+
+            <div class="video-grid">
+                <div class="video-card">
+                    <iframe width="100%" height="215"
+                        src="https://www.youtube.com/embed/uFKRHABC1gg?si=EMtbExWj8ZkKB7EJ"
+                        title="GHCR Complete Beginner's Guide" frameborder="0" allowfullscreen>
+                    </iframe>
+                    <div class="video-content">
+                        <div class="video-title">Docker image foramtion</div>
+                        <div class="video-meta">
+                            <span>TechWorld</span>
+                            <span>25 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-card">
+                    <iframe width="100%" height="215"
+                        src="https://www.youtube.com/embed/C5y-14YFs_8?si=fibRiryIe-qMy30f"
+                        title="GitHub Actions + GHCR" frameborder="0" allowfullscreen>
+                    </iframe>
+                    <div class="video-content">
+                        <div class="video-title">GitHub Actions + GHCR</div>
+                        <div class="video-meta">
+                            <span>Jeffrey Palermo</span>
+                            <span>18 min</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GitHub Workflows -->
+        <section id="workflows" class="card">
+            <div class="card-header">
+                <h2><span class="card-icon">🔧</span> GitHub Actions</h2>
+            </div>
+
+            <p>Automate your container publishing:</p>
+
+            <div class="expandable">
+                <div class="expandable-header">
+                    <span>Basic GHCR Push Workflow</span>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <pre><code id="snippet-3">name: Build and Push to GHCR
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/my-app:latest</code></pre>
+                    <button class="btn btn-copy" data-clip="#snippet-3">
+                        <span>📋</span> Copy Workflow
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>GHCR Learning Hub - Complete guide to GitHub Container Registry</p>
+            <div style="margin-top: 16px;">
+                <span class="badge">📚 Docs</span>
+                <span class="badge">🎬 Videos</span>
+                <span class="badge">⚡ Quick Start</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuBtn.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Close menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenuBtn.classList.remove('active');
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Expandable sections
+        document.querySelectorAll('.expandable-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const expandable = header.parentElement;
+                expandable.classList.toggle('expanded');
+            });
+        });
+
+        // Copy to clipboard functionality
+        document.querySelectorAll('.btn-copy').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const selector = btn.getAttribute('data-clip');
+                const codeElement = document.querySelector(selector);
+
+                if (!codeElement) return;
+
+                try {
+                    await navigator.clipboard.writeText(codeElement.textContent);
+
+                    // Visual feedback
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<span>✅</span> Copied!';
+                    btn.classList.add('btn-copied');
+
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.classList.remove('btn-copied');
+                    }, 2000);
+                } catch (err) {
+                    alert('Copy failed. Please select and copy manually.');
+                }
+            });
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Auto-expand section if URL has hash
+        window.addEventListener('load', () => {
+            if (window.location.hash) {
+                const targetSection = document.querySelector(window.location.hash);
+                if (targetSection) {
+                    const expandable = targetSection.querySelector('.expandable');
+                    if (expandable) {
+                        expandable.classList.add('expanded');
+                    }
+                }
+            }
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.nav-container') && navLinks.classList.contains('active')) {
+                mobileMenuBtn.classList.remove('active');
+                navLinks.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+
+</html>
