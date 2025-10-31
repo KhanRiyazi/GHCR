@@ -681,6 +681,43 @@ docker run -p 8080:80 ghcr.io/your-username/my-app:latest</code></pre>
             <div class="note">
                 <p><strong>Pro Tip:</strong> Use GitHub Actions to automate your container builds!</p>
             </div>
+            <div class="expandable">
+                <div class="expandable-header">
+                    <span>3. Deploy on Railway Cloud (from GHCR)</span>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <pre><code id="snippet-railway"># 1️⃣ Login to Railway
+railway login
+
+# 2️⃣ Link your GitHub repository
+railway link
+
+# 3️⃣ Add your GHCR image in Railway settings
+# (In Dashboard → Deployments → New Deployment → Deploy from Docker Image)
+# Example:
+ghcr.io/your-username/my-app:latest
+
+# 4️⃣ Set PORT (important for FastAPI, Flask etc.)
+railway variables set PORT=8000
+
+# 5️⃣ Deploy the container
+railway up
+
+# ✅ Once deployed, Railway provides a live link such as:
+https://my-app.up.railway.app
+
+# 🎉 You’ve successfully deployed a GHCR container on Railway Cloud!</code></pre>
+                    <button class="btn btn-copy" data-clip="#snippet-railway">
+                        <span>📋</span> Copy Railway Steps
+                    </button>
+                    <div class="note success">
+                        <p><strong>Result:</strong> Your FastAPI / Flask / Node.js container hosted on Railway Cloud
+                            with a live link automatically generated from your GHCR image!</p>
+                    </div>
+                </div>
+            </div>
+
         </section>
 
         <!-- Official Resources -->
